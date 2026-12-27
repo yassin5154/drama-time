@@ -1,0 +1,30 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: drama-time-backend
+  data:
+    web:
+      pageable:
+        default-page-size: 10
+        max-page-size: 100
+        page-parameter: page
+        size-parameter: size
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/drama_time
+    username: drama_admin
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
