@@ -15,14 +15,25 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.dramatime.backend.person.ProductionCreditService;
+import com.dramatime.backend.person.dto.ProductionCreditResponse;
+
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/productions")
 public class ProductionController {
 
     private final ProductionService productionService;
 
-    public ProductionController(ProductionService productionService) {
+    private final ProductionCreditService productionCreditService;
+
+    public ProductionController(
+            ProductionService productionService,
+            ProductionCreditService productionCreditService) {
+
         this.productionService = productionService;
+        this.productionCreditService = productionCreditService;
     }
 
     @GetMapping
@@ -77,5 +88,12 @@ public class ProductionController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProduction(@PathVariable UUID id) {
         productionService.deleteProduction(id);
+    }
+
+    @GetMapping("/{id}/credits")
+    public List<ProductionCreditResponse> getProductionCredits(
+            @PathVariable UUID id) {
+
+        return productionCreditService.getCreditsByProduction(id);
     }
 }

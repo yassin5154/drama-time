@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import com.dramatime.backend.person.ProductionCreditService;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -41,6 +42,9 @@ class ProductionControllerTest {
 
     @MockitoBean
     private ProductionService productionService;
+
+    @MockitoBean
+    private ProductionCreditService productionCreditService;
 
     @Test
     void getAllProductions_shouldReturn200() throws Exception {
