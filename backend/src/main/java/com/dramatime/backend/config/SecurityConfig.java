@@ -23,7 +23,9 @@ public class SecurityConfig {
                                 "/api/v1/productions",
                                 "/api/v1/productions/**",
                                 "/api/v1/people",
-                                "/api/v1/people/**"
+                                "/api/v1/people/**",
+                                "/api/v1/genres",
+                                "/api/v1/genres/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

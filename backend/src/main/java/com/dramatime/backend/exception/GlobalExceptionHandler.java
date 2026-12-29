@@ -1,20 +1,23 @@
 package com.dramatime.backend.exception;
 
-import com.dramatime.backend.person.ProductionCreditNotFoundException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import java.util.HashMap;
-
-import com.dramatime.backend.production.ProductionNotFoundException;
+import com.dramatime.backend.genre.DuplicateGenreSlugException;
+import com.dramatime.backend.genre.GenreNotFoundException;
+import com.dramatime.backend.genre.GenreTranslationNotFoundException;
+import com.dramatime.backend.genre.ProductionGenreAssociationNotFoundException;
 import com.dramatime.backend.person.PersonNotFoundException;
 import com.dramatime.backend.person.PersonTranslationNotFoundException;
+import com.dramatime.backend.person.ProductionCreditNotFoundException;
+import com.dramatime.backend.production.ProductionNotFoundException;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import jakarta.validation.ConstraintViolationException;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -114,5 +117,53 @@ public class GlobalExceptionHandler {
         body.put("message", ex.getMessage());
 
         return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(GenreNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleGenreNotFound(
+            GenreNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(GenreTranslationNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleGenreTranslationNotFound(
+            GenreTranslationNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(DuplicateGenreSlugException.class)
+    public ResponseEntity<Map<String, String>> handleDuplicateGenreSlug(
+            DuplicateGenreSlugException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of(
+                        "status", "409",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(ProductionGenreAssociationNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleProductionGenreAssociationNotFound(
+            ProductionGenreAssociationNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "404",
+                        "message", exception.getMessage()
+                ));
     }
 }
