@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import com.dramatime.backend.network.NetworkNotFoundException;
+import com.dramatime.backend.network.NetworkTranslationNotFoundException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -163,6 +165,30 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_FOUND)
                 .body(Map.of(
                         "status", "404",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(NetworkNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNetworkNotFound(
+            NetworkNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(NetworkTranslationNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNetworkTranslationNotFound(
+            NetworkTranslationNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
                         "message", exception.getMessage()
                 ));
     }
