@@ -19,6 +19,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import com.dramatime.backend.network.NetworkNotFoundException;
 import com.dramatime.backend.network.NetworkTranslationNotFoundException;
 import com.dramatime.backend.season.SeasonNotFoundException;
+import com.dramatime.backend.episode.EpisodeNotFoundException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -196,6 +197,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(SeasonNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleSeasonNotFound(
             SeasonNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(EpisodeNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleEpisodeNotFound(
+            EpisodeNotFoundException exception
     ) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)

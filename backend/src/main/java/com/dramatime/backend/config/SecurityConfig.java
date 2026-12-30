@@ -29,7 +29,9 @@ public class SecurityConfig {
                                 "/api/v1/networks",
                                 "/api/v1/networks/**",
                                 "/api/v1/productions/*/seasons",
-                                "/api/v1/seasons/**"
+                                "/api/v1/seasons/**",
+                                "/api/v1/seasons/*/episodes",
+                                "/api/v1/episodes/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
