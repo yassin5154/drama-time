@@ -23,6 +23,7 @@ import com.dramatime.backend.episode.EpisodeNotFoundException;
 import com.dramatime.backend.news.NewsNotFoundException;
 import com.dramatime.backend.news.NewsTranslationNotFoundException;
 import com.dramatime.backend.news.ProductionNewsNotFoundException;
+import com.dramatime.backend.rating.RatingNotFoundException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -248,6 +249,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ProductionNewsNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleProductionNewsNotFound(
             ProductionNewsNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(RatingNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleRatingNotFound(
+            RatingNotFoundException exception
     ) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
