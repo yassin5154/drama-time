@@ -20,6 +20,9 @@ import com.dramatime.backend.network.NetworkNotFoundException;
 import com.dramatime.backend.network.NetworkTranslationNotFoundException;
 import com.dramatime.backend.season.SeasonNotFoundException;
 import com.dramatime.backend.episode.EpisodeNotFoundException;
+import com.dramatime.backend.news.NewsNotFoundException;
+import com.dramatime.backend.news.NewsTranslationNotFoundException;
+import com.dramatime.backend.news.ProductionNewsNotFoundException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -209,6 +212,42 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(EpisodeNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleEpisodeNotFound(
             EpisodeNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(NewsNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNewsNotFound(
+            NewsNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(NewsTranslationNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNewsTranslationNotFound(
+            NewsTranslationNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(ProductionNewsNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleProductionNewsNotFound(
+            ProductionNewsNotFoundException exception
     ) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
