@@ -24,6 +24,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.dramatime.backend.auth.CustomUserDetailsService;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -45,6 +47,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @WebMvcTest(PersonController.class)
 @Import(SecurityConfig.class)
 class PersonControllerTest {
+
+    @MockitoBean
+    private CustomUserDetailsService customUserDetailsService;
 
     @MockitoBean
     private PersonService personService;
