@@ -28,6 +28,8 @@ import com.dramatime.backend.rating.RatingNotFoundException;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.dramatime.backend.media.MediaAssetNotFoundException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -262,6 +264,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleRatingNotFound(
             RatingNotFoundException exception
     ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
+                        "message", exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(MediaAssetNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleMediaAssetNotFound(
+            MediaAssetNotFoundException exception) {
+
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(Map.of(
