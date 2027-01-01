@@ -20,6 +20,10 @@ import com.dramatime.backend.person.dto.ProductionCreditResponse;
 
 import java.util.List;
 
+import com.dramatime.backend.production.dto.ProductionTranslationRequest;
+import com.dramatime.backend.production.dto.ProductionTranslationResponse;
+
+
 @RestController
 @RequestMapping("/api/v1/productions")
 public class ProductionController {
@@ -28,12 +32,17 @@ public class ProductionController {
 
     private final ProductionCreditService productionCreditService;
 
+    private final ProductionTranslationService productionTranslationService;
+
+
     public ProductionController(
             ProductionService productionService,
-            ProductionCreditService productionCreditService) {
+            ProductionCreditService productionCreditService, ProductionTranslationService productionTranslationService) {
 
         this.productionService = productionService;
         this.productionCreditService = productionCreditService;
+        this.productionTranslationService = productionTranslationService;
+
     }
 
     @GetMapping
@@ -96,4 +105,50 @@ public class ProductionController {
 
         return productionCreditService.getCreditsByProduction(id);
     }
+
+    @PostMapping("/{id}/translations")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProductionTranslationResponse createProductionTranslation(
+            @PathVariable UUID id,
+            @Valid @RequestBody ProductionTranslationRequest request
+    ) {
+        return productionTranslationService.createTranslation(id, request);
+    }
+
+    @GetMapping("/{id}/translations")
+    public List<ProductionTranslationResponse> getProductionTranslations(
+            @PathVariable UUID id
+    ) {
+        return productionTranslationService.getTranslations(id);
+    }
+
+    @GetMapping("/{id}/translations/{languageCode}")
+    public ProductionTranslationResponse getProductionTranslation(
+            @PathVariable UUID id,
+            @PathVariable String languageCode
+    ) {
+        return productionTranslationService.getTranslation(id, languageCode);
+    }
+
+    @PutMapping("/{id}/translations/{languageCode}")
+    public ProductionTranslationResponse updateProductionTranslation(
+            @PathVariable UUID id,
+            @PathVariable String languageCode,
+            @Valid @RequestBody ProductionTranslationRequest request
+    ) {
+        return productionTranslationService.updateTranslation(
+                id, languageCode, request
+        );
+    }
+
+    @DeleteMapping("/{id}/translations/{languageCode}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProductionTranslation(
+            @PathVariable UUID id,
+            @PathVariable String languageCode
+    ) {
+        productionTranslationService.deleteTranslation(id, languageCode);
+    }
+
+
 }

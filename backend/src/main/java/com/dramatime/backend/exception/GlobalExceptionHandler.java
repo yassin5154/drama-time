@@ -25,6 +25,9 @@ import com.dramatime.backend.news.NewsTranslationNotFoundException;
 import com.dramatime.backend.news.ProductionNewsNotFoundException;
 import com.dramatime.backend.rating.RatingNotFoundException;
 
+import com.dramatime.backend.production.ProductionTranslationNotFoundException;
+
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -44,6 +47,19 @@ public class GlobalExceptionHandler {
                         "message", exception.getMessage()
                 ));
     }
+
+    @ExceptionHandler(ProductionTranslationNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleProductionTranslationNotFound(
+            ProductionTranslationNotFoundException exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                        "status", "NOT_FOUND",
+                        "message", exception.getMessage()
+                ));
+    }
+
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidationErrors(

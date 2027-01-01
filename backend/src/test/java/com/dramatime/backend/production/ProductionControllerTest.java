@@ -32,6 +32,12 @@ import static org.mockito.Mockito.doNothing;
 
 import org.springframework.data.domain.Pageable;
 
+import com.dramatime.backend.production.dto.ProductionTranslationRequest;
+import com.dramatime.backend.production.dto.ProductionTranslationResponse;
+import java.time.OffsetDateTime;
+import java.util.List;
+
+
 @WebMvcTest(ProductionController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @Import(GlobalExceptionHandler.class)
@@ -45,6 +51,10 @@ class ProductionControllerTest {
 
     @MockitoBean
     private ProductionCreditService productionCreditService;
+
+    @MockitoBean
+    private ProductionTranslationService productionTranslationService;
+
 
     @Test
     void getAllProductions_shouldReturn200() throws Exception {
@@ -255,4 +265,193 @@ class ProductionControllerTest {
                 .andExpect(jsonPath("$.message")
                         .value("Invalid request parameters"));
     }
+
+    @Test
+    void createProductionTranslation_shouldReturn201() throws Exception {
+
+        UUID productionId = UUID.randomUUID();
+        UUID translationId = UUID.randomUUID();
+
+        ProductionTranslationResponse response = new ProductionTranslationResponse(
+                translationId,
+                productionId,
+                "ar",
+                "مسلسل تجريبي",
+                "وصف المسلسل",
+                OffsetDateTime.now(),
+                OffsetDateTime.now()
+        );
+
+        when(productionTranslationService.createTranslation(
+                eq(productionId),
+                any(ProductionTranslationRequest.class)
+        )).thenReturn(response);
+
+        String requestBody = """
+        {
+            "languageCode": "ar",
+            "title": "مسلسل تجريبي",
+            "description": "وصف المسلسل"
+        }
+        """;
+
+        mockMvc.perform(post("/api/v1/productions/{id}/translations", productionId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(translationId.toString()))
+                .andExpect(jsonPath("$.productionId").value(productionId.toString()))
+                .andExpect(jsonPath("$.languageCode").value("ar"))
+                .andExpect(jsonPath("$.title").value("مسلسل تجريبي"))
+                .andExpect(jsonPath("$.description").value("وصف المسلسل"));
+    }
+
+
+    @Test
+    void getProductionTranslations_shouldReturn200() throws Exception {
+
+        UUID productionId = UUID.randomUUID();
+
+        List<ProductionTranslationResponse> responses = List.of(
+                new ProductionTranslationResponse(
+                        UUID.randomUUID(), productionId, "ar",
+                        "مسلسل تجريبي", "وصف عربي",
+                        OffsetDateTime.now(), OffsetDateTime.now()
+                ),
+                new ProductionTranslationResponse(
+                        UUID.randomUUID(), productionId, "fr",
+                        "Série de test", "Description française",
+                        OffsetDateTime.now(), OffsetDateTime.now()
+                )
+        );
+
+        when(productionTranslationService.getTranslations(productionId))
+                .thenReturn(responses);
+
+        mockMvc.perform(get(
+                        "/api/v1/productions/{id}/translations",
+                        productionId
+                ))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].languageCode").value("ar"))
+                .andExpect(jsonPath("$[1].languageCode").value("fr"));
+    }
+
+    @Test
+    void getProductionTranslation_shouldReturn200() throws Exception {
+
+        UUID productionId = UUID.randomUUID();
+        UUID translationId = UUID.randomUUID();
+
+        ProductionTranslationResponse response = new ProductionTranslationResponse(
+                translationId,
+                productionId,
+                "fr",
+                "Série de test",
+                "Description française",
+                OffsetDateTime.now(),
+                OffsetDateTime.now()
+        );
+
+        when(productionTranslationService.getTranslation(productionId, "fr"))
+                .thenReturn(response);
+
+        mockMvc.perform(get(
+                        "/api/v1/productions/{id}/translations/{languageCode}",
+                        productionId,
+                        "fr"
+                ))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(translationId.toString()))
+                .andExpect(jsonPath("$.languageCode").value("fr"))
+                .andExpect(jsonPath("$.title").value("Série de test"));
+    }
+
+    @Test
+    void updateProductionTranslation_shouldReturn200() throws Exception {
+
+        UUID productionId = UUID.randomUUID();
+        UUID translationId = UUID.randomUUID();
+
+        ProductionTranslationResponse response = new ProductionTranslationResponse(
+                translationId,
+                productionId,
+                "fr",
+                "Série mise à jour",
+                "Description mise à jour",
+                OffsetDateTime.now(),
+                OffsetDateTime.now()
+        );
+
+        when(productionTranslationService.updateTranslation(
+                eq(productionId),
+                eq("fr"),
+                any(ProductionTranslationRequest.class)
+        )).thenReturn(response);
+
+        String requestBody = """
+        {
+            "languageCode": "fr",
+            "title": "Série mise à jour",
+            "description": "Description mise à jour"
+        }
+        """;
+
+        mockMvc.perform(put(
+                        "/api/v1/productions/{id}/translations/{languageCode}",
+                        productionId,
+                        "fr"
+                )
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.languageCode").value("fr"))
+                .andExpect(jsonPath("$.title").value("Série mise à jour"))
+                .andExpect(jsonPath("$.description").value("Description mise à jour"));
+    }
+
+    @Test
+    void deleteProductionTranslation_shouldReturn204() throws Exception {
+
+        UUID productionId = UUID.randomUUID();
+
+        doNothing().when(productionTranslationService)
+                .deleteTranslation(productionId, "ar");
+
+        mockMvc.perform(delete(
+                        "/api/v1/productions/{id}/translations/{languageCode}",
+                        productionId,
+                        "ar"
+                ))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+    }
+
+    @Test
+    void createProductionTranslation_withInvalidRequest_shouldReturn400() throws Exception {
+
+        UUID productionId = UUID.randomUUID();
+
+        String requestBody = """
+        {
+            "languageCode": "de",
+            "title": "",
+            "description": "Invalid translation"
+        }
+        """;
+
+        mockMvc.perform(post(
+                        "/api/v1/productions/{id}/translations",
+                        productionId
+                )
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Validation failed"))
+                .andExpect(jsonPath("$.errors.languageCode").exists())
+                .andExpect(jsonPath("$.errors.title").exists());
+    }
+
 }
